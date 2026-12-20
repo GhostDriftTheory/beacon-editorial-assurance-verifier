@@ -1,0 +1,2 @@
+# Tested Python runtime: 3.12
+cryptography==50.0.0

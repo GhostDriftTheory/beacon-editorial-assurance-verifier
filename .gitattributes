@@ -1,0 +1,5 @@
+# Keep the shared issuer/Verifier contract byte-stable across Windows and Unix.
+verifier.py text eol=lf
+formal_model.py text eol=lf
+SPEC.md text eol=lf
+requirements.txt text eol=lf

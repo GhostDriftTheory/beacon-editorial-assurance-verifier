@@ -1,0 +1,19 @@
+# Generated local files; keep real verification inputs outside the repository.
+__pycache__/
+*.py[cod]
+.venv/
+.lean/
+*.olean
+*.ilean
+*.log
+local/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store

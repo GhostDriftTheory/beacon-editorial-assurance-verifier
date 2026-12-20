@@ -1,0 +1,12 @@
+[
+  {
+    "issuer_id": "synthetic-test-issuer",
+    "kid": "4f2d260e8e69c979954a9b247e4a61e06d0a550a78db0839b49378b87302dfb1",
+    "algorithm": "Ed25519",
+    "demo": true,
+    "public_key": "US0HeAWh5G6lcKdF7NSI3CySHbXNJwHHla+3f7MbgGg=",
+    "not_before": null,
+    "not_after": null,
+    "revoked": false
+  }
+]
