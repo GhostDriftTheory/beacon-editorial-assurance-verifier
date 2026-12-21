@@ -29,6 +29,13 @@ jobs:
           python --version
           node --version
           lean --version
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements.txt playwright==1.62.0
+          python -m pip check
+          python -m playwright install --with-deps chromium
           lean -DwarningAsError=true lean/EditorialVerifier.lean
-          python -m unittest discover -s tests -v
+          python - <<'PYCODE'
+          import unittest
+          r = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
+          if r.testsRun < 28 or r.skipped or not r.wasSuccessful():
+              raise SystemExit("Required conformance tests missing, skipped or failed")
+          PYCODE

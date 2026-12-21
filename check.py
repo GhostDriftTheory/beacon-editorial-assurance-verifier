@@ -7,6 +7,7 @@ import argparse
 import json
 
 from verifier import ReceiptError, _int, _load, _time, verify_receipt
+from evidence import check_annex
 
 
 def main(argv=None):
@@ -15,6 +16,7 @@ def main(argv=None):
     parser.add_argument("--trust",required=True,help="independently authenticated trust-list JSON")
     parser.add_argument("--article",help="actual title/paragraphs JSON to compare")
     parser.add_argument("--status",help="signed status-envelope JSON (as-of snapshot)")
+    parser.add_argument("--evidence",help="optional signed source comparison annex JSON")
     parser.add_argument("--at",help="evaluation time UTC (default: system clock)")
     parser.add_argument("--min-sequence",type=int,help="externally retained anti-rollback sequence floor")
     args = parser.parse_args(argv)
@@ -32,14 +34,17 @@ def main(argv=None):
         except ReceiptError:
             parser.error("--min-sequence requires an integer from 1 to 2^53-1")
     try:
-        out = verify_receipt(_load(args.receipt),_load(args.trust),
+        receipt,trust=_load(args.receipt),_load(args.trust)
+        out = verify_receipt(receipt,trust,
                              article=_load(args.article) if args.article else None,
                              status=_load(args.status) if args.status else None,
                              at=args.at,min_sequence=args.min_sequence)
+        if args.evidence:
+            out["evidence_annex"]=check_annex(_load(args.evidence),receipt,trust,at=args.at)
     except (OSError,ValueError):
         out = {"publication_valid":False,"reason":"data file unavailable or invalid"}
     print(json.dumps(out,indent=2,ensure_ascii=False))
-    return 0 if out["publication_valid"] else 1
+    return 0 if out["publication_valid"] and (not args.evidence or out.get("evidence_annex",{}).get("evidence")=="PASS") else 1
 
 
 if __name__ == "__main__":

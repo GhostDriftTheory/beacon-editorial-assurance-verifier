@@ -687,3 +687,36 @@ def main (args : List String) : IO UInt32 := do
   | _ =>
       IO.eprintln "Usage: lean --run lean/EditorialVerifier.lean input.txt"
       return 2
+
+namespace AGTEvidence
+
+/-- Abstract public annex coverage, relative only to declared IDs/locators. -/
+def coverageGate (registered disclosed : List Nat) : Bool :=
+  registered.all (fun i => disclosed.contains i) &&
+    disclosed.all (fun i => registered.contains i)
+
+theorem coverageGate_exact (registered disclosed : List Nat) :
+    coverageGate registered disclosed = true ↔
+      (∀ i ∈ registered, i ∈ disclosed) ∧ (∀ i ∈ disclosed, i ∈ registered) := by
+  simp [coverageGate, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem]
+
+theorem omitted_registered_rejected (registered disclosed : List Nat) (i : Nat)
+    (h : i ∈ registered) (missing : i ∉ disclosed) :
+    coverageGate registered disclosed = false := by
+  cases hc : coverageGate registered disclosed with
+  | false => rfl
+  | true =>
+    exact False.elim (missing ((coverageGate_exact registered disclosed).mp hc |>.1 i h))
+
+/-- Exact order/count of signed locators is required. -/
+def locatorGate (registered disclosed : List Nat) : Bool := registered == disclosed
+
+theorem locatorGate_exact (registered disclosed : List Nat) :
+    locatorGate registered disclosed = true ↔ registered = disclosed := by
+  simp [locatorGate]
+
+#print axioms coverageGate_exact
+#print axioms omitted_registered_rejected
+#print axioms locatorGate_exact
+
+end AGTEvidence

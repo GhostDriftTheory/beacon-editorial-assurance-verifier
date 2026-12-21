@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>記事の独立検証 | Editorial Assurance</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans",sans-serif;color:#16363a;background:#f3f6f6;line-height:1.65;font-size:15px}
+*{box-sizing:border-box}body{margin:0}main{max-width:840px;margin:auto;padding:24px 16px 50px}h1{font-size:clamp(24px,4vw,32px);margin:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:17px;margin:0 0 7px}p{margin:7px 0}section{background:#fff;border:1px solid #d7e3e2;border-radius:12px;padding:20px;margin-top:16px}a{color:#12675e;overflow-wrap:anywhere}small,.muted{color:#526b6d}button{font:inherit;background:#146b62;color:#fff;border:1px solid #146b62;border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:650}button.secondary{color:#146b62;background:white}button:disabled{opacity:.55;cursor:not-allowed}input,textarea{font:inherit;border:1px solid #b4c7c5;border-radius:6px;padding:8px;max-width:100%}textarea,input[type=text]{width:100%;display:block}label{display:block;margin:9px 0;font-weight:600}input[type=file]{display:block;width:100%;font-weight:400}input[type=checkbox]{accent-color:#146b62}details{margin:8px 0}summary{cursor:pointer;font-weight:650}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cell{background:#f5f8f8;border-radius:7px;padding:12px;min-width:0;overflow-wrap:anywhere}.cell p{white-space:pre-wrap}.item{border-top:1px solid #e0e8e7;padding:14px 0}.result{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid #e5ecea;padding:9px 0}.tag{white-space:nowrap;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:650;background:#e8efee}.good{color:#096048;background:#dff2e7}.bad{color:#a12020;background:#fee7e5}.warn{color:#875309;background:#fff0cd}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}.note{border-left:4px solid #b5832e;background:#fff9eb;padding:10px;font-size:14px}fieldset{border:0;padding:0;margin:0}#notice{white-space:pre-wrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mono{font-family:monospace;overflow-wrap:anywhere}.scope{font-size:13px;color:#526b6d}.header{display:flex;gap:12px;justify-content:space-between;align-items:center}.kicker{font-size:12px;letter-spacing:.07em;color:#526b6d;margin-bottom:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #257b9b;outline-offset:2px}@media(max-width:560px){.split{grid-template-columns:1fr}section{padding:15px}.header{display:block}}
+</style></head>
+<body><main>
+<div class="header"><div><div class="kicker">EDITORIAL ASSURANCE</div><h1>記事の独立検証</h1><p class="muted">端末内で再計算します。AI API・登録・課金は不要です。</p></div><a href="https://github.com/GhostDriftTheory/beacon-editorial-assurance-verifier" target="_blank" rel="noopener noreferrer">公開仕様・CLI</a></div>
+<section><h2>1. 検証データ</h2>
+<p id="online-help" hidden>記事の公開記録から証明書・状態・原典対照資料を取得します。<a id="record-link">公開記録・公式鍵の配布先を確認</a></p>
+<div id="offline-files">
+<label>署名付き証明書（receipt.json）<input type="file" id="receipt" accept=".json,application/json"></label>
+<details><summary>状態・原典対照資料（任意）</summary><label>状態（status.json）<input type="file" id="status" accept=".json,application/json"></label><label>原典対照資料（evidence.json）<input type="file" id="evidence" accept=".json,application/json"></label></details></div>
+<label>公式の独立信頼鍵リスト（trusted-keys.json）<input type="file" id="trust" accept=".json,application/json"></label>
+<small>配信元の自己申告鍵は自動信頼しません。発行者の公式な別経路で最新の鍵と指紋を確認し、選択してください。</small>
+<label><input type="checkbox" id="trust-confirm"> 独立した公式経路から取得した鍵であることを確認しました</label>
+<details><summary>その他の設定</summary><label>過去に確認した連番の下限（任意）<input type="text" id="min-seq" inputmode="numeric" placeholder="例：2"></label></details>
+<div class="actions"><button id="verify">独立検証する</button></div><p id="notice" role="status" aria-live="polite"></p>
+</section>
+<section id="results" hidden><h2>2. 検証結果</h2><div id="result-rows"></div><p id="validity" class="note"></p>
+<p class="muted" id="status-time"></p><p class="muted" id="demo"></p>
+<details><summary>機械検証の詳細</summary><pre id="raw-result"></pre></details>
+</section>
+<section id="article-section" hidden><h2>3. 実際の掲載記事との照合</h2><p>掲載記事を別タブで開き、見出しと本文をコピーしてください。承認済み原稿の自己照合は行いません。</p><p id="article-link"></p>
+<label>掲載された見出し<textarea id="title" rows="2" maxlength="500"></textarea></label>
+<label>掲載された本文（段落の間に空行1行）<textarea id="body" rows="6" maxlength="16000"></textarea></label>
+<div class="actions"><button class="secondary" id="compare">実記事を照合する</button></div><small>文字・段落が完全一致するかを計算します。不一致は内容の真偽を直接意味しません。</small>
+</section>
+<section id="claims-section" hidden><h2>4. 記事と原典の対照</h2><p id="source-note" class="note"></p><div id="claims"></div>
+<div class="actions"><button id="copy-all" class="secondary">第三者AIへの再評価依頼をコピー</button><button id="copy-objection" class="secondary">異議・訂正用の検証IDをコピー</button></div>
+<p class="muted">コピーした依頼はご自身のAIで任意に利用できます。AIによる再評価は真実性の証明ではありません。異議・訂正は媒体の公式問い合わせ窓口へお送りください。</p>
+<textarea id="copy-fallback" hidden rows="7" readonly aria-label="コピー用テキスト"></textarea><p id="copy-note" role="status"></p>
+</section>
+<section><h2>検証できる範囲</h2><p>署名と登録済み有限形式規則・記録の結合を検査します。原典そのものの真実性、意味抽出の完全性、編集判断、掲載の事実、リアルタイムの状態は証明しません。署名済み抜粋は発行元の記録であり、原典に実在することの独立証明ではありません。</p><p class="muted">データと信頼鍵は端末内で処理し、AIや外部サイトへ転送しません。この画面のコードを発行元の配信先から受け取った場合、コード配信の独立性までは保証されません。別経路の公開版を取得し、ローカルで実行できます。</p></section>
+</main><script src="reader.js"></script></body></html>
