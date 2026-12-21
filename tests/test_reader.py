@@ -197,7 +197,7 @@ vm.runInContext(fs.readFileSync('reader.js','utf8'),context);
         print(cp.stdout.decode().strip())
 
     def test_browser_desktop_mobile(self):
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import sync_playwright, expect
         from datetime import datetime,timezone
         d,p,key,trust=make_fixture()
         instant=datetime.now(timezone.utc)-timedelta(seconds=2)
@@ -230,11 +230,11 @@ vm.runInContext(fs.readFileSync('reader.js','utf8'),context);
                         self.assertTrue(page.locator("#claims a").filter(has_text="架空資料").first.is_visible())
                         page.locator("#title").fill(d["title"]);page.locator("#body").fill(d["paragraphs"][0])
                         page.locator("#compare").click()
-                        page.wait_for_function("document.querySelector('#raw-result').textContent.includes('\"publication_valid\": true')")
+                        expect(page.locator("#raw-result")).to_contain_text('"publication_valid": true', timeout=10000)
                         page.locator("#title").fill("改変")
                         self.assertIn('"publication_valid": false',page.locator("#raw-result").text_content())
                         page.locator("#compare").click()
-                        page.wait_for_function("document.querySelector('#raw-result').textContent.includes('\"article\": \"MISMATCH\"')")
+                        expect(page.locator("#raw-result")).to_contain_text('"article": "MISMATCH"', timeout=10000)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         self.assertEqual(errors,[])
                         page.close()
